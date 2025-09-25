@@ -8,7 +8,7 @@ load_dotenv()
 
 db = SQLAlchemy()
 login_manager = LoginManager()
-login_manager.login_view = "auth.login"  
+login_manager.login_view = "auth.login"
 
 def init_extensions(app):
     try:
@@ -18,12 +18,11 @@ def init_extensions(app):
         app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
         app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
-        "pool_size": 10,
-        "max_overflow": 20,
-        "pool_timeout": 30,
-        "pool_recycle": 1800
-            }
-
+            "pool_size": 10,
+            "max_overflow": 20,
+            "pool_timeout": 30,
+            "pool_recycle": 1800
+        }
 
         if not app.config['SQLALCHEMY_DATABASE_URI']:
             raise ValueError("DATABASE_URL not found in environment variables!")
@@ -35,7 +34,5 @@ def init_extensions(app):
         print(f"✅ Connected to database: {app.config['SQLALCHEMY_DATABASE_URI']}")
 
     except Exception as e:
-        # Print error to console and stderr (Render logs will capture this)
         print(f"❌ Database initialization error: {e}", file=sys.stderr)
-        # Optionally re-raise so Flask fails loudly
         raise

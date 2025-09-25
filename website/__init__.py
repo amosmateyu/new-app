@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, redirect, url_for
 from .connectors import db, login_manager, init_extensions
 from .central_router import register_blueprints
 from flask_migrate import Migrate
@@ -6,10 +6,14 @@ from flask_migrate import Migrate
 def create_app():
     app = Flask(__name__)
 
-    # Initialize extensions and config
+    # Initialize extensions
     init_extensions(app)
-    
+
+    # Setup database migration
     migrate = Migrate(app, db)
+
+    # Register blueprints
+    register_blueprints(app)
 
     # Import models AFTER db is initialized
     from .models import Doctor_data, Patient_data
@@ -18,14 +22,9 @@ def create_app():
     def load_user(user_id):
         return Doctor_data.query.get(int(user_id))
 
-    # Register all blueprints
-    register_blueprints(app)
+    # 👇 Redirect root to login
+    @app.route("/")
+    def index():
+        return redirect(url_for("auth.login"))
 
-    # Drop and recreate tables (⚠️ wipes all data)
-    #with app.app_context():
-       # db.drop_all()
-       # db.create_all()
-        #print("✅ Database reset complete!")
-
-    # Flask-Migrate will handle schema creation via `flask db upgrade`
     return app
